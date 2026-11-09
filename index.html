@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Updates by Halo – Nigerian Jobs & Professional Training</title>
+<style>
+:root{--bg:#f6f8fb;--c:#fff;--t:#16202e;--m:#5b6778;--p:#0b6b4f;--b:#dde3ec}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1620;--c:#18222f;--t:#e8edf4;--m:#9aa7b8;--p:#3fc79a;--b:#2a3647}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--c);border-bottom:1px solid var(--b);position:sticky;top:0;z-index:5}
+.w{max-width:1050px;margin:auto;padding:14px}
+.logo{font-weight:800;font-size:1.15rem;color:var(--p)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:6px}
+nav a{white-space:nowrap;padding:6px 10px;border-radius:8px;color:var(--t);text-decoration:none;font-size:.92rem}
+nav a:hover,nav a.on{background:var(--p);color:#fff}
+.hero{background:var(--p);color:#fff;border-radius:14px;padding:22px;margin-bottom:18px}
+.hero h1{margin:0 0 6px;font-size:1.5rem}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;margin:10px 0}
+.card h3{margin:0 0 4px}.meta{color:var(--m);font-size:.88rem}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--b);border-radius:20px;padding:1px 10px;font-size:.78rem;margin:2px 4px 2px 0}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+input,select,textarea,button{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--b);background:var(--c);color:var(--t);width:100%}
+button,.btn{background:var(--p);color:#fff;border:0;cursor:pointer;text-decoration:none;display:inline-block;padding:9px 14px;border-radius:8px;width:auto;margin:4px 4px 4px 0}
+.btn.o{background:none;color:var(--p);border:1px solid var(--p)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.g a{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:9px;text-align:center;text-decoration:none;color:var(--t);font-size:.9rem}
+.g a:hover{border-color:var(--p);color:var(--p)}
+.note{background:#fff7e0;color:#4a3b00;border:1px solid #f0d77a;border-radius:10px;padding:12px;margin:10px 0}
+.st{font-weight:700;padding:2px 10px;border-radius:6px;font-size:.78rem;background:#999;color:#fff}
+.st.Completed{background:#7a5c00}.st.Open{background:#0b6b4f}.st.Upcoming{background:#1f5fbf}.st.Ongoing{background:#6a3fb5}
+h2{margin:22px 0 6px}footer{text-align:center;color:var(--m);padding:24px;font-size:.85rem}
+.dl{white-space:pre-wrap}
+</style></head><body>
+<header><div class="w"><div class="logo">Job Updates by Halo</div>
+<nav id="nav"><a href="#home">Home</a><a href="#jobs">Find Jobs</a><a href="#states">Browse by State</a><a href="#industries">Browse by Industry</a><a href="#training">Professional Training</a><a href="#about">About Halo</a></nav></div></header>
+<main class="w" id="app"></main>
+<footer>© Job Updates by Halo · Always verify employer details before applying. Never pay to apply for a job.</footer>
+<script>
+const STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara","FCT (Abuja)"];
+const INDS=["Healthcare","Supply Chain & Procurement","Hospitality & Tourism","Human Resources","Engineering","Construction","Legal Services & Compliance","Operations","Customer Service","Banking & Finance","Media & Communications","NGOs & Development","Information Technology","Agribusiness","Creative Industries","Administration & Office Management","Education","Sales & Marketing"];
+const TRAIN=[{id:"aicolony",name:"The AI Colony Academy — Genesis Cohort",prov:"The AI Colony Academy",cat:"Artificial Intelligence",status:"Completed",ov:"A professional AI training initiative designed to equip participants with practical artificial intelligence skills and help them understand how AI can be applied across different professional fields. The Genesis Cohort was an eight-week programme designed for 1,500 learners across four AI learning tracks.",dur:"8 weeks",fund:"The first cohort was fully funded.",elig:"Not applicable — this cohort has been completed.",web:"https://www.theaicolonyacademy.com/",sch:"https://www.theaicolonyacademy.com/scholarship",wa:"https://whatsapp.com/channel/0029VbDJ5eqEVccOQq0kwN1f"}];
+const LS="jubh_extra",LH="jubh_hidden";
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let BASE=[];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const key=v=>[v.e,v.t,v.s,v.l].join("|").toLowerCase().replace(/\s+/g," ").trim();
+const today=()=>new Date().toISOString().slice(0,10);
+function all(){const h=get(LH);return[...BASE,...get(LS)].filter(v=>!h.includes(key(v))&&(!v.dl||v.dl>=today())).sort((a,b)=>(b.p||"").localeCompare(a.p||""));}
+const slug=s=>s.replace(/ /g,"_");
+function card(v){const ap=v.ap||"";const link=ap.includes("@")?`<a class="btn" href="mailto:${esc(ap)}?subject=${encodeURIComponent(v.sub||v.t)}">Apply by email</a> <span class="meta">${esc(ap)}</span>`:(/^https?:/.test(ap)?`<a class="btn" href="${esc(ap)}" target="_blank" rel="noopener">Apply now</a>`:(ap?`<div class="meta"><b>Apply via:</b> ${esc(ap)}</div>`:""));
+return`<div class="card"><h3>${esc(v.t)}</h3><div class="meta"><b>${esc(v.e)}</b> · ${esc(v.s)}${v.l?", "+esc(v.l):""}</div>
+<div><span class="tag">${esc(v.i||"General")}</span><span class="tag">${esc(v.m||"Full-time")}</span></div>
+${v.d?`<p>${esc(v.d)}</p>`:""}
+<div class="meta">Qualification: ${esc(v.q||"Not stated")}<br>Experience: ${esc(v.x||"Not stated")}<br>Salary: ${esc(v.sal||"Not stated")}<br>Posted: ${esc(v.p||"Not stated")}<br>Deadline: ${esc(v.dl||"Not specified")}<br>Source: ${esc(v.src||"Employer advert")}</div>${link}</div>`;}
+function filters(q){const o=a=>a.map(x=>`<option>${esc(x)}</option>`).join("");
+return`<div class="f"><input id="fq" placeholder="Job title" value="${esc(q.t||"")}"><select id="fs"><option value="">All states</option>${o(STATES)}</select><input id="fl" placeholder="Town / location"><select id="fi"><option value="">All industries</option>${o(INDS)}</select><input id="fu" placeholder="Qualification"><input id="fx" placeholder="Experience level"><select id="fm"><option value="">Any type</option>${o(["Full-time","Part-time","Contract","Internship","NYSC","Trainee"])}</select></div>`;}
+function run(){const g=id=>(document.getElementById(id).value||"").toLowerCase();
+const r=all().filter(v=>(!g("fq")||v.t.toLowerCase().includes(g("fq"))||v.e.toLowerCase().includes(g("fq")))&&(!g("fs")||v.s.toLowerCase()==g("fs"))&&(!g("fl")||(v.l||"").toLowerCase().includes(g("fl")))&&(!g("fi")||(v.i||"").toLowerCase()==g("fi"))&&(!g("fu")||(v.q||"").toLowerCase().includes(g("fu")))&&(!g("fx")||(v.x||"").toLowerCase().includes(g("fx")))&&(!g("fm")||(v.m||"").toLowerCase()==g("fm")));
+document.getElementById("res").innerHTML=r.length?r.map(card).join(""):`<div class="card">No matching vacancies found. Try adjusting your filters.</div>`;}
+function jobsPage(pre){app.innerHTML=`<h2>Find Jobs</h2>`+filters({})+`<div id="res"></div>`;
+document.querySelectorAll(".f input,.f select").forEach(e=>e.oninput=run);
+if(pre){if(pre.s)fs.value=pre.s;if(pre.i)fi.value=pre.i;if(pre.t)fq.value=pre.t}run();}
+function home(){const v=all();const feat=v.filter(x=>x.sal).slice(0,3),rec=v.slice(0,5);
+app.innerHTML=`<div class="hero"><h1>Verified jobs and professional training for Nigerians</h1><p>Discover vacancies across all 36 states and the FCT, plus career-development opportunities.</p>
+<div class="f"><input id="hq" placeholder="Job title or industry"><select id="hs"><option value="">Any state</option>${STATES.map(s=>`<option>${s}</option>`).join("")}</select><button onclick="location.hash='#jobs?t='+encodeURIComponent(hq.value)+'&s='+encodeURIComponent(hs.value)">Search jobs</button></div></div>
+<h2>Browse by State</h2><div class="g">${STATES.map(s=>`<a href="#state/${slug(s)}">${s}</a>`).join("")}</div>
+<h2>Featured Vacancies</h2>${feat.length?feat.map(card).join(""):'<div class="card">Featured vacancies will appear here.</div>'}
+<h2>Recently Added</h2>${rec.length?rec.map(card).join(""):'<div class="card">New vacancies will appear here.</div>'}
+<h2>Professional Training</h2><div class="card"><h3>${TRAIN[0].name}</h3><p><span class="st Completed">Completed</span> ${TRAIN[0].cat}</p><p>${TRAIN[0].ov}</p><a class="btn" href="#training/aicolony">View programme</a> <a class="btn o" href="#training">All training</a></div>`;}
+function statePage(n){const s=STATES.find(x=>slug(x)==n);if(!s){return home()}
+const r=all().filter(v=>v.s.toLowerCase()==s.toLowerCase());
+app.innerHTML=`<h2>Jobs in ${esc(s)}</h2>`+(r.length?r.map(card).join(""):`<div class="note"><b>Vacancies are currently being uploaded for this state. Please check back soon.</b></div>`)+`<p><a href="#states">← All states</a></p>`;}
+function indPage(){app.innerHTML=`<h2>Browse by Industry</h2><div class="g">${INDS.map(i=>`<a href="#jobs?i=${encodeURIComponent(i)}">${i}</a>`).join("")}</div>`;}
+function trainPage(id){const t=TRAIN.find(x=>x.id==id);
+if(t){app.innerHTML=`<h2>${t.name}</h2><p><span class="st ${t.status}">${t.status.toUpperCase()}${t.status=="Completed"?" — Previous Cohort":""}</span> <span class="tag">${t.cat}</span></p>
+<div class="note"><b>The AI Colony Academy Genesis Cohort has been completed. The first cohort was fully funded. If you are interested in future cohorts, visit the official Academy website and follow its WhatsApp channel for programme announcements and updates.</b></div>
+<div class="card"><h3>Programme overview</h3><p>${t.ov}</p><p class="meta">Provider: ${t.prov}<br>Duration: ${t.dur}<br>Funding: ${t.fund}<br>Eligibility: ${t.elig}</p></div>
+<div class="card"><a class="btn" href="${t.web}" target="_blank" rel="noopener">Visit The AI Colony Academy</a> <a class="btn o" href="${t.sch}" target="_blank" rel="noopener">View Scholarship Information</a><hr><a class="btn" href="${t.wa}" target="_blank" rel="noopener">Follow The AI Colony Academy on WhatsApp</a><p class="meta">Follow The AI Colony Academy channel on WhatsApp to receive announcements, updates and information about future training cohorts.</p></div><a href="#training">← All training</a>`;return}
+app.innerHTML=`<h2>Professional Training</h2><p class="meta">Courses, bootcamps, academies and certifications. Separate from the job directory.</p>`+[...TRAIN,...get("jubh_train")].map(t=>`<div class="card"><h3>${esc(t.name)}</h3><span class="st ${t.status}">${t.status}</span> <span class="meta">${esc(t.prov)} · ${esc(t.dur)} · ${esc(t.fund)}</span><p>${esc((t.ov||"").slice(0,200))}…</p><a class="btn o" href="#training/${t.id}">Details</a></div>`).join("");}
+function about(){app.innerHTML=`<h2>About Halo</h2><div class="card"><p>Job Updates by Halo is a growing directory of verified Nigerian job vacancies and professional training opportunities, curated by Halo (@halosznn_), a recruiter, resume writer and career specialist.</p><a class="btn" href="https://x.com/halosznn_" target="_blank" rel="noopener">Follow @halosznn_ on X</a></div>`;}
+function admin(){app.innerHTML=`<h2>Admin</h2><div class="card"><input id="pw" type="password" placeholder="Admin password"><button onclick="adminLogin()">Unlock</button></div>`;}
+const PW="CHANGE_ME_123";
+function adminLogin(){if(pw.value!==PW)return alert("Wrong password");
+app.innerHTML=`<h2>Admin Dashboard</h2><p class="meta">Edits are saved in this browser. Use Export, then replace vacancies.json and redeploy to publish for everyone.</p>
+<div class="card"><h3>Add vacancy</h3><div class="f"><input id="a_e" placeholder="Employer"><input id="a_t" placeholder="Exact job title"><select id="a_s">${STATES.map(s=>`<option>${s}</option>`).join("")}</select><input id="a_l" placeholder="Town"><select id="a_i">${INDS.map(s=>`<option>${s}</option>`).join("")}</select><input id="a_q" placeholder="Qualification"><input id="a_x" placeholder="Experience"><input id="a_sal" placeholder="Salary"><input id="a_dl" type="date"><input id="a_ap" placeholder="Email or apply link"></div><textarea id="a_d" placeholder="Description"></textarea><button onclick="addV()">Add</button></div>
+<div class="card"><h3>Bulk upload (CSV)</h3><p class="meta">Columns: e,t,s,l,i,d,q,x,m,sal,p,dl,ap,sub,src. Duplicates are skipped. For Excel, save as CSV first.</p><input type="file" id="csv" accept=".csv" onchange="importCsv(this.files[0])"></div>
+<div class="card"><button onclick="exp()">Export all vacancies (JSON)</button></div>
+<div class="card"><h3>Manage listings</h3>${all().map(v=>`<div class="meta">${esc(v.e)} — ${esc(v.t)} (${esc(v.s)}) <a href="#" onclick="del('${encodeURIComponent(key(v))}');return false">Remove</a></div>`).join("")}</div>`;}
+function addV(){const v={e:a_e.value,t:a_t.value,s:a_s.value,l:a_l.value,i:a_i.value,q:a_q.value,x:a_x.value,sal:a_sal.value,dl:a_dl.value,ap:a_ap.value,d:a_d.value,m:"Full-time",p:today(),src:"Employer advert"};
+if(!v.e||!v.t)return alert("Employer and title required");
+if(all().some(x=>key(x)==key(v)))return alert("Duplicate vacancy – not added");
+const a=get(LS);a.push(v);set(LS,a);alert("Added");adminLogin_();}
+function adminLogin_(){pw={value:PW};adminLogin();}
+function parseCSV(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'&&t[i+1]=='"'){c+='"';i++}else if(ch=='"')q=false;else c+=ch}else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"){r.push(c);rows.push(r);r=[];c=""}else if(ch!="\r")c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+function importCsv(f){const rd=new FileReader();rd.onload=()=>{const rows=parseCSV(rd.result),h=rows.shift().map(x=>x.trim());const a=get(LS);let n=0,d=0;
+rows.forEach(r=>{const v={};h.forEach((k,i)=>v[k]=(r[i]||"").trim());if(!v.e||!v.t||!v.s)return;if([...BASE,...a].some(x=>key(x)==key(v))){d++;return}a.push(v);n++});set(LS,a);alert(`Imported ${n}. Skipped ${d} duplicates.`);adminLogin_()};rd.readAsText(f);}
+function del(k){const h=get(LH);h.push(decodeURIComponent(k));set(LH,h);adminLogin_();}
+function exp(){const b=new Blob([JSON.stringify(all(),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="vacancies.json";a.click();}
+function route(){const h=location.hash.slice(1)||"home";const[p,qs]=h.split("?");const q=Object.fromEntries(new URLSearchParams(qs||""));const[pg,arg]=p.split("/");
+document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+pg));scrollTo(0,0);
+({home,jobs:()=>jobsPage(q),states:()=>{app.innerHTML=`<h2>Browse by State</h2><div class="g">${STATES.map(s=>`<a href="#state/${slug(s)}">${s}</a>`).join("")}</div>`},state:()=>statePage(arg),industries:indPage,training:()=>trainPage(arg),about,admin}[pg]||home)();}
+fetch("vacancies.json").then(r=>r.json()).catch(()=>[]).then(d=>{BASE=d;route();addEventListener("hashchange",route)});
+</script></body></html>
