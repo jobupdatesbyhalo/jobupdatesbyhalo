@@ -31,7 +31,7 @@ h2{margin:22px 0 6px}footer{text-align:center;color:var(--m);padding:24px;font-s
 .dl{white-space:pre-wrap}
 </style></head><body>
 <header><div class="w"><div class="logo">Job Updates by Halo</div>
-<nav id="nav"><a href="#home">Home</a><a href="#jobs">Find Jobs</a><a href="#states">Browse by State</a><a href="#industries">Browse by Industry</a><a href="#training">Professional Training</a><a href="#about">About Halo</a></nav></div></header>
+<nav id="nav"><a href="#home">Home</a><a href="#jobs">Find Jobs</a><a href="#remote">Remote Jobs</a><a href="#states">Browse by State</a><a href="#industries">Browse by Industry</a><a href="#training">Professional Training</a><a href="#about">About Halo</a></nav></div></header>
 <main class="w" id="app"></main>
 <footer>© Job Updates by Halo · Always verify employer details before applying. Never pay to apply for a job.</footer>
 <script>
@@ -49,7 +49,7 @@ function all(){const h=get(LH);return[...BASE,...get(LS)].filter(v=>!h.includes(
 const slug=s=>s.replace(/ /g,"_");
 function card(v){const ap=v.ap||"";const link=ap.includes("@")?`<a class="btn" href="mailto:${esc(ap)}?subject=${encodeURIComponent(v.sub||v.t)}">Apply by email</a> <span class="meta">${esc(ap)}</span>`:(/^https?:/.test(ap)?`<a class="btn" href="${esc(ap)}" target="_blank" rel="noopener">Apply now</a>`:(ap?`<div class="meta"><b>Apply via:</b> ${esc(ap)}</div>`:""));
 return`<div class="card"><h3>${esc(v.t)}</h3><div class="meta"><b>${esc(v.e)}</b> · ${esc(v.s)}${v.l?", "+esc(v.l):""}</div>
-<div><span class="tag">${esc(v.i||"General")}</span><span class="tag">${esc(v.m||"Full-time")}</span></div>
+<div><span class="tag">${esc(v.i||"General")}</span><span class="tag">${esc(v.m||"Full-time")}</span>${v.w?`<span class="tag">${esc(v.w)}</span>`:""}</div>
 ${v.d?`<p>${esc(v.d)}</p>`:""}
 <div class="meta">Qualification: ${esc(v.q||"Not stated")}<br>Experience: ${esc(v.x||"Not stated")}<br>Salary: ${esc(v.sal||"Not stated")}<br>Posted: ${esc(v.p||"Not stated")}<br>Deadline: ${esc(v.dl||"Not specified")}<br>Source: ${esc(v.src||"Employer advert")}</div>${link}</div>`;}
 function filters(q){const o=a=>a.map(x=>`<option>${esc(x)}</option>`).join("");
@@ -96,8 +96,9 @@ function importCsv(f){const rd=new FileReader();rd.onload=()=>{const rows=parseC
 rows.forEach(r=>{const v={};h.forEach((k,i)=>v[k]=(r[i]||"").trim());if(!v.e||!v.t||!v.s)return;if([...BASE,...a].some(x=>key(x)==key(v))){d++;return}a.push(v);n++});set(LS,a);alert(`Imported ${n}. Skipped ${d} duplicates.`);adminLogin_()};rd.readAsText(f);}
 function del(k){const h=get(LH);h.push(decodeURIComponent(k));set(LH,h);adminLogin_();}
 function exp(){const b=new Blob([JSON.stringify(all(),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="vacancies.json";a.click();}
+function remotePage(){const r=all().filter(v=>v.w=="Remote");app.innerHTML=`<h2>Remote Jobs</h2><p class="meta">Work-from-anywhere roles open to Nigerians. Check each advert for any location or time-zone requirements.</p>`+(r.length?r.map(card).join(""):`<div class="note"><b>Remote vacancies are currently being uploaded. Please check back soon.</b></div>`);}
 function route(){const h=location.hash.slice(1)||"home";const[p,qs]=h.split("?");const q=Object.fromEntries(new URLSearchParams(qs||""));const[pg,arg]=p.split("/");
 document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+pg));scrollTo(0,0);
-({home,jobs:()=>jobsPage(q),states:()=>{app.innerHTML=`<h2>Browse by State</h2><div class="g">${STATES.map(s=>`<a href="#state/${slug(s)}">${s}</a>`).join("")}</div>`},state:()=>statePage(arg),industries:indPage,training:()=>trainPage(arg),about,admin}[pg]||home)();}
+({home,remote:remotePage,jobs:()=>jobsPage(q),states:()=>{app.innerHTML=`<h2>Browse by State</h2><div class="g">${STATES.map(s=>`<a href="#state/${slug(s)}">${s}</a>`).join("")}</div>`},state:()=>statePage(arg),industries:indPage,training:()=>trainPage(arg),about,admin}[pg]||home)();}
 fetch("vacancies.json").then(r=>r.json()).catch(()=>[]).then(d=>{BASE=d;route();addEventListener("hashchange",route)});
 </script></body></html>
